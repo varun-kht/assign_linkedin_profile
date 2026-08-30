@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+      - LINKEDIN_CLIENT_MODE=mock
+      - RATE_LIMIT=30/minute
+      - CACHE_TTL_SECONDS=21600
+      - CACHE_MAX_SIZE=2048
+    # To use a .env file instead of inline vars, uncomment:
+    # env_file: .env
