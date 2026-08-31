@@ -16,7 +16,8 @@ Two concrete implementations ship in this repo:
 from abc import ABC, abstractmethod
 
 from app.models.profile import ProfileResponse
-
+import asyncio
+from typing import Callable, TypeVar
 
 class ProfileNotFoundError(Exception):
     """Raised when the requested profile does not exist or is not public."""
@@ -56,3 +57,25 @@ class LinkedInClient(ABC):
     async def close(self) -> None:
         """Release any underlying network resources (e.g. an httpx.AsyncClient)."""
         raise NotImplementedError
+
+
+T = TypeVar('T')
+
+async def with_retries(
+    func: Callable[[], T],
+    max_retries: int = 3,
+    base_delay: float = 1.0
+) -> T:
+    """Retry with exponential backoff."""
+    for attempt in range(max_retries):
+        try:
+            return await func()
+        except RateLimitedByUpstreamError:
+            if attempt == max_retries - 1:
+                raise
+            await asyncio.sleep(base_delay * (2 ** attempt))
+        except ProfileFetchError:
+            if attempt == max_retries - 1:
+                raise
+            await asyncio.sleep(base_delay * (2 ** attempt))
+    raise ProfileFetchError("Max retries exceeded")

@@ -14,17 +14,15 @@ from app.core.config import get_settings
 @lru_cache
 def get_linkedin_client() -> LinkedInClient:
     settings = get_settings()
-
+    
     if settings.linkedin_client_mode == "mock":
         return MockLinkedInClient()
-
+    
     if settings.linkedin_client_mode == "voyager":
-        # Intentionally not implemented -- see app/clients/voyager_client.py
         from app.clients.voyager_client import VoyagerLinkedInClient
-
-        return VoyagerLinkedInClient()
-
-    raise ValueError(
-        f"Unknown LINKEDIN_CLIENT_MODE '{settings.linkedin_client_mode}'. "
-        "Expected 'mock' or 'voyager'."
-    )
+        return VoyagerLinkedInClient(
+            session_cookie=settings.linkedin_session_cookie,
+            user_agent=settings.linkedin_user_agent,
+        )
+    
+    raise ValueError(f"Unknown LINKEDIN_CLIENT_MODE '{settings.linkedin_client_mode}'")

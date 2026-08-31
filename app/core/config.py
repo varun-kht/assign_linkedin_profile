@@ -33,6 +33,10 @@ class Settings(BaseSettings):
 
     # --- Optional real-credential placeholders (never used by mock client) ---
     linkedin_session_cookie: str | None = None  # LI_AT value, injected via env only
+    linkedin_session_cookie: str | None = None  # LI_AT cookie
+    linkedin_user_agent: str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    linkedin_scrape_timeout: int = 30
+    linkedin_max_retries: int = 3
 
 
 @lru_cache

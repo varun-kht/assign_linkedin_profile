@@ -10,7 +10,8 @@ from cachetools import TTLCache
 
 from app.core.config import get_settings
 from app.models.profile import ProfileResponse
-
+import redis.asyncio as redis
+from typing import Optional
 
 class ProfileCache:
     def __init__(self, maxsize: int, ttl_seconds: int):
@@ -28,3 +29,26 @@ class ProfileCache:
 
 _settings = get_settings()
 profile_cache = ProfileCache(maxsize=_settings.cache_max_size, ttl_seconds=_settings.cache_ttl_seconds)
+
+
+
+class RedisProfileCache:
+    """Redis-backed cache for multi-instance deployments."""
+    
+    def __init__(self, redis_url: str, ttl_seconds: int):
+        self.redis = redis.from_url(redis_url, decode_responses=True)
+        self.ttl = ttl_seconds
+    
+    async def get(self, key: str) -> Optional[ProfileResponse]:
+        import json
+        data = await self.redis.get(f"profile:{key}")
+        if data:
+            return ProfileResponse.model_validate_json(data)
+        return None
+    
+    async def set(self, key: str, value: ProfileResponse) -> None:
+        await self.redis.setex(
+            f"profile:{key}",
+            self.ttl,
+            value.model_dump_json()
+        )
