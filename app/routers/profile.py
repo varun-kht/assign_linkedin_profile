@@ -93,16 +93,3 @@ async def get_profile(
 
     profile_cache.set(cache_key, profile)
     return profile
-from app.clients.base import with_retries
-
-@router.get("/profile")
-async def get_profile(...):
-    # ... existing code ...
-    
-    try:
-        profile = await with_retries(
-            lambda: client.get_profile(public_identifier),
-            max_retries=settings.linkedin_max_retries
-        )
-    except (ProfileNotFoundError, RateLimitedByUpstreamError, ProfileFetchError) as exc:
-        # ... error handling ...
